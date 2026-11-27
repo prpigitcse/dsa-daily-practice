@@ -17,6 +17,7 @@ function getCompleted(): string[] {
 
 function setCompleted(slugs: string[]) {
     localStorage.setItem("dsa-completed", JSON.stringify(slugs));
+    window.dispatchEvent(new Event("dsa-completed-change"));
 }
 
 export default function MarkComplete({ slug }: MarkCompleteProps) {
