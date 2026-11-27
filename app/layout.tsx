@@ -21,11 +21,11 @@ const siteUrl = "https://algo.ppradosh.com";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Algorithm Logbook — Daily Data Structures & Algorithms Practice",
+    default: "Daily DSA Practice & Coding Problems | Algorithm Logbook",
     template: "%s | Algorithm Logbook",
   },
   description:
-    "Master Data Structures & Algorithms one problem at a time. Algorithm Logbook is a free, structured, consistency-driven learning platform with 22+ problems covering arrays, recursion, sorting, searching, number theory, and more.",
+    "Practice data structures and algorithms with free daily coding problems, clear explanations, Python solutions, and time and space complexity analysis.",
   keywords: [
     "DSA",
     "data structures",
@@ -54,9 +54,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Algorithm Logbook — Daily Data Structures & Algorithms Practice",
+    title: "Daily DSA Practice & Coding Problems | Algorithm Logbook",
     description:
-      "Master DSA one problem at a time. Free, structured, consistency-driven learning with 22+ problems across arrays, recursion, sorting, and more.",
+      "Free daily DSA problems with clear explanations, Python solutions, and complexity analysis. Build your data structures and algorithms skills one problem at a time.",
     type: "website",
     siteName: "Algorithm Logbook",
     url: "/",
@@ -64,9 +64,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Algorithm Logbook — Daily DSA Practice",
+    title: "Daily DSA Practice & Coding Problems | Algorithm Logbook",
     description:
-      "Master Data Structures & Algorithms one problem at a time. Free, structured, consistency-driven learning.",
+      "Free daily DSA problems with clear explanations, Python solutions, and complexity analysis.",
   },
   robots: {
     index: true,

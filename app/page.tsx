@@ -21,21 +21,21 @@ export default function Home() {
               name: "Algorithm Logbook",
               url: "https://algo.ppradosh.com",
               description:
-                "Master Data Structures & Algorithms one problem at a time. A free, structured, consistency-driven learning platform.",
+                "Practice data structures and algorithms with free daily coding problems, clear explanations, Python solutions, and complexity analysis.",
             },
             {
               "@context": "https://schema.org",
               "@type": "ItemList",
               name: "DSA Problems",
               numberOfItems: totalCount,
-              itemListElement: allProblems.slice(0, 10).map((p, i) => ({
+              itemListElement: allProblems.map((p, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
                 name: p.title,
                 url: `https://algo.ppradosh.com${p.href}`,
               })),
             },
-          ]),
+          ]).replace(/</g, "\\u003c"),
         }}
       />
       <article>
@@ -104,7 +104,11 @@ export default function Home() {
           {tree.map((month) => (
             <CollapsibleMonth key={month.month} monthNumber={month.month}>
               {month.weeks.map((week) => (
-                <CollapsibleWeek key={week.week} weekNumber={week.week}>
+            <CollapsibleWeek
+              key={week.week}
+              monthNumber={month.month}
+              weekNumber={week.week}
+            >
                   <div className="grid gap-1.5">
                     {week.problems.map((problem) => (
                       <Link

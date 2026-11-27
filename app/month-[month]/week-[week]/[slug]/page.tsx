@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
     getAllProblems,
     getPreviousNext,
@@ -27,17 +28,43 @@ type PageProps = {
     params: Promise<{ month: string; week: string; slug: string }>;
 };
 
+function cleanDescriptionText(value: string): string {
+    return value
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/[#*_`>\[\]()$]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getProblemDescription(
+    problem: NonNullable<ReturnType<typeof getProblemBySlug>>,
+    statement: string,
+): string {
+    if (!statement) {
+        return `Solve ${problem.title}, a day ${problem.day} data structures and algorithms problem. Read the intuition, step-by-step approach, Python solution, and complexity analysis.`;
+    }
+
+    const excerpt = statement.length > 100
+        ? `${statement.slice(0, 100).replace(/\s+\S*$/, "").trim()}…`
+        : statement;
+    return `${excerpt} Python solution and complexity analysis.`;
+}
+
 export async function generateMetadata({
     params,
 }: PageProps): Promise<Metadata> {
     const { slug } = await params;
     const problem = getProblemBySlug(slug);
-    if (!problem) return { title: "Not Found" };
+    if (!problem) {
+        return {
+            title: "Problem Not Found",
+            robots: { index: false, follow: false },
+        };
+    }
 
     const sections = parsePythonFile(problem.filePath);
-    const description =
-        sections.problemStatement?.slice(0, 155) ||
-        `Day ${problem.day} — ${problem.title}. A structured DSA problem with intuition, approach, complexity analysis, and Python code.`;
+    const statement = cleanDescriptionText(sections.problemStatement);
+    const description = getProblemDescription(problem, statement);
 
     return {
         title: problem.title,
@@ -62,7 +89,7 @@ export async function generateMetadata({
             url: problem.href,
         },
         twitter: {
-            card: "summary",
+            card: "summary_large_image",
             title: `${problem.title} | Algorithm Logbook`,
             description,
         },
@@ -76,20 +103,14 @@ export default async function ProblemPage({ params }: PageProps) {
     const problem = getProblemBySlug(slug);
 
     if (!problem) {
-        return (
-            <div className="text-center py-20">
-                <h1 className="text-2xl font-bold mb-2">Problem Not Found</h1>
-                <p className="text-muted mb-4">
-                    The requested problem does not exist.
-                </p>
-                <Link href="/" className="text-accent hover:underline">
-                    ← Back to Home
-                </Link>
-            </div>
-        );
+        notFound();
     }
 
     const sections = parsePythonFile(problem.filePath);
+    const description = getProblemDescription(
+        problem,
+        cleanDescriptionText(sections.problemStatement),
+    );
     const { previous, next } = getPreviousNext(slug);
 
     // Render all text sections through Markdown + LaTeX pipeline in parallel
@@ -122,8 +143,7 @@ export default async function ProblemPage({ params }: PageProps) {
             "@context": "https://schema.org",
             "@type": "LearningResource",
             name: problem.title,
-            description:
-                sections.problemStatement || `DSA Problem: ${problem.title}`,
+            description,
             educationalLevel: "Beginner",
             learningResourceType: "Problem",
             inLanguage: "en",
@@ -166,7 +186,9 @@ export default async function ProblemPage({ params }: PageProps) {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+                }}
             />
 
             <article className="pb-12">
@@ -189,7 +211,9 @@ export default async function ProblemPage({ params }: PageProps) {
                         <li>
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                         </li>
-                        <li className="text-foreground font-medium">Day {problem.day}</li>
+                        <li className="text-foreground font-medium" aria-current="page">
+                            {problem.title}
+                        </li>
                     </ol>
                 </nav>
 
